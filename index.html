@@ -16,7 +16,7 @@
     :root {
       --page-width: 510px;
       --navbar-height: 48px;
-      --leave-text: clamp(14px, 3.41vw, 17.4px);
+      --leave-text: clamp(13px, 3.75vw, 19.125px);
       --action-gradient: linear-gradient(90deg, #5ae4d9, #47b6fc);
       --footer-height: calc(3.27 * var(--leave-text));
     }
@@ -99,11 +99,12 @@
     }
 
     .leave-card {
+      --row-padding: calc(2em / 3);
       --approval-color: #ff9271;
       --completed-color: #21d8d7;
       --node-color: #25d4db;
       font-size: var(--leave-text);
-      margin-bottom: 0.67em;
+      margin-bottom: var(--row-padding);
     }
 
     @media (color-gamut: p3) {
@@ -120,17 +121,18 @@
       position: relative;
       overflow: hidden;
       background-color: #ffffff;
-      padding: 0.6em 1em 2.05em;
+      padding: var(--row-padding) 1em 2em;
     }
 
     .leave-card-summary.has-slip {
-      padding-bottom: 1.33em;
+      padding-bottom: calc(2 * var(--row-padding));
     }
 
     .info-row {
       display: flex;
       align-items: flex-start;
-      padding: 0.55em 0;
+      line-height: 1.3;
+      padding: var(--row-padding) 0;
     }
 
     .info-label {
@@ -166,8 +168,9 @@
     }
 
     .time-range {
+      font-size: min(1em, 3.75vw);
       text-wrap: balance;
-      letter-spacing: 0.02em;
+      word-break: normal;
     }
 
     .detail-btn {
@@ -176,14 +179,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.1em;
-      margin-left: 8px;
-      padding: 0;
+      /* 扩大手机上的点击范围，保持首行和其他行等高。 */
+      margin: -0.75em 0 -0.75em 8px;
+      padding: 0.75em 0;
       border: none;
       background: transparent;
       color: #2ad2cc;
       font-family: inherit;
       font-size: max(12px, 0.8em);
-      line-height: 1.5;
+      line-height: 1.3;
       cursor: pointer;
     }
 
@@ -196,7 +200,7 @@
       display: block;
       width: 8em;
       height: 2.4em;
-      margin: 0.72em auto 0;
+      margin: var(--row-padding) auto 0;
       padding-bottom: 0.08em;
       border: none;
       border-radius: 0.33em;

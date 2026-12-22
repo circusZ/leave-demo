@@ -13,12 +13,20 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :root {
+      --page-width: 510px;
+      --navbar-height: 48px;
+      --leave-text: clamp(14px, 3.41vw, 17.4px);
+      --action-gradient: linear-gradient(90deg, #5ae4d9, #47b6fc);
+      --footer-height: calc(3.27 * var(--leave-text));
+    }
+
     html, body {
       width: 100%;
       min-height: 100%;
       background-color: #e9ecf0;
       color: #222222;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -26,14 +34,13 @@
 
     .app {
       position: relative;
-      max-width: 480px;
+      max-width: var(--page-width);
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0 auto;
-      background-color: #f4f5f7;
+      background-color: #f5f6f8;
     }
 
-    /* 顶部导航栏 */
     .navbar {
       position: sticky;
       top: 0;
@@ -41,7 +48,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 48px;
+      height: var(--navbar-height);
       padding: 0 12px;
       background-color: #ffffff;
       border-bottom: 1px solid #efefef;
@@ -69,59 +76,113 @@
     }
 
     .navbar-title {
-      font-size: 17px;
+      font-size: max(17px, calc(1.1 * var(--leave-text)));
       font-weight: 500;
       color: #1a1a1a;
       letter-spacing: 0.2px;
     }
 
+    /* 企业微信/微信/钉钉内置浏览器自带原生顶栏，自动隐藏页面重复导航栏 */
+    body.in-webview .app:not(.showing-detail) .navbar {
+      display: none;
+    }
+
+    body.in-webview .approval-timeline {
+      scroll-margin-top: 0;
+    }
+
     /* 请假卡片列表 */
     .card-list {
-      padding-bottom: calc(66px + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 10;
+      padding-bottom: calc(var(--footer-height) + env(safe-area-inset-bottom));
     }
 
     .leave-card {
+      --approval-color: #ff9271;
+      --completed-color: #21d8d7;
+      --node-color: #25d4db;
+      font-size: var(--leave-text);
+      margin-bottom: 0.67em;
+    }
+
+    @media (color-gamut: p3) {
+      @supports (color: color(display-p3 1 0 0)) {
+        .leave-card {
+          --approval-color: color(display-p3 1 0.573 0.443);
+          --completed-color: color(display-p3 0.129 0.847 0.843);
+          --node-color: color(display-p3 0.145 0.831 0.859);
+        }
+      }
+    }
+
+    .leave-card-summary {
       position: relative;
       overflow: hidden;
       background-color: #ffffff;
-      margin-bottom: 10px;
-      padding: 16px 16px 20px;
+      padding: 0.6em 1em 2.05em;
+    }
+
+    .leave-card-summary.has-slip {
+      padding-bottom: 1.33em;
     }
 
     .info-row {
       display: flex;
       align-items: flex-start;
-      padding: 4px 0;
+      padding: 0.55em 0;
     }
 
     .info-label {
-      width: 78px;
+      width: 5em;
       flex-shrink: 0;
-      color: #222222;
-      font-size: 15px;
-      line-height: 1.5;
+      color: #303030;
+    }
+
+    .student-id-label {
+      display: inline-block;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .student-id-label:focus-visible {
+      outline: 2px solid #16868d;
+      outline-offset: 3px;
+      border-radius: 2px;
     }
 
     .info-value {
       flex: 1;
       min-width: 0;
-      color: #666666;
-      font-size: 15px;
-      line-height: 1.5;
+      color: #767676;
       word-break: break-all;
+    }
+
+    .time-range {
+      text-wrap: balance;
+      letter-spacing: 0.02em;
     }
 
     .detail-btn {
       flex-shrink: 0;
+      align-self: center;
       display: inline-flex;
       align-items: center;
-      gap: 1px;
+      gap: 0.1em;
       margin-left: 8px;
-      padding: 0 2px;
+      padding: 0;
       border: none;
       background: transparent;
-      color: #2ebec9;
-      font-size: 14px;
+      color: #2ad2cc;
+      font-family: inherit;
+      font-size: max(12px, 0.8em);
       line-height: 1.5;
       cursor: pointer;
     }
@@ -133,16 +194,16 @@
     /* 卡片内“请假条”按钮 */
     .slip-btn {
       display: block;
-      width: 112px;
-      height: 38px;
-      margin: 20px auto 2px;
+      width: 8em;
+      height: 2.4em;
+      margin: 0.72em auto 0;
+      padding-bottom: 0.08em;
       border: none;
-      border-radius: 5px;
-      background: linear-gradient(90deg, #43d9bd 0%, #3ca7f7 100%);
+      border-radius: 0.33em;
+      background: var(--action-gradient);
       color: #ffffff;
-      font-size: 15px;
-      font-weight: 400;
-      letter-spacing: 0.5px;
+      font: inherit;
+      letter-spacing: 0.05em;
       cursor: pointer;
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
@@ -155,30 +216,64 @@
     /* 右下角斜角状态角标 */
     .corner-ribbon {
       position: absolute;
-      right: -28px;
-      bottom: 11px;
-      width: 100px;
-      height: 22px;
-      line-height: 22px;
-      transform: rotate(-45deg);
-      text-align: center;
-      font-size: 12px;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      width: 3.2em;
+      height: 3.2em;
+      clip-path: polygon(100% 0, 100% 72%, 72% 100%, 0 100%);
       color: #ffffff;
-      letter-spacing: 0.3px;
       pointer-events: none;
       user-select: none;
+    }
+
+    .corner-ribbon-label {
+      position: absolute;
+      top: 67.5%;
+      left: 67.5%;
+      font-size: 0.71em;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) rotate(-45deg);
     }
 
     .status-pending {
       background-color: #e5c72c;
     }
 
+    .status-approval-pending {
+      background-color: var(--approval-color);
+    }
+
     .status-to-report {
-      background-color: #ef812a;
+      background-color: #fd7318;
     }
 
     .status-reported {
-      background-color: #b66cf0;
+      background-color: #c871fe;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      margin: 24px 16px;
+      padding: 36px 20px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      text-align: center;
+      color: #777777;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      color: #444444;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      color: #888888;
+      margin-bottom: 16px;
     }
 
     /* 底部固定操作栏 */
@@ -188,22 +283,22 @@
       right: 0;
       bottom: 0;
       z-index: 20;
-      max-width: 480px;
+      max-width: var(--page-width);
       margin: 0 auto;
       padding-bottom: env(safe-area-inset-bottom);
-      background: linear-gradient(90deg, #43d9bd 0%, #3ca7f7 100%);
+      background-color: #ffffff;
     }
 
     .bottom-btn {
       display: block;
       width: 100%;
-      height: 50px;
+      height: var(--footer-height);
       border: none;
-      background: transparent;
+      background: var(--action-gradient);
       color: #ffffff;
-      font-size: 16px;
+      font-family: inherit;
+      font-size: var(--leave-text);
       font-weight: 400;
-      letter-spacing: 0.8px;
       cursor: pointer;
       transition: opacity 0.15s ease;
     }
@@ -212,16 +307,402 @@
       opacity: 0.8;
     }
 
+    /* 日常请假详情 */
+    .leave-detail {
+      font-size: clamp(15px, 4.25vw, 18px);
+      line-height: 1.4;
+      color: #333333;
+      padding: 0.6em 0 calc(2em + env(safe-area-inset-bottom));
+      outline: none;
+    }
+
+    .leave-detail::before {
+      content: "";
+      display: block;
+      height: 3.5em;
+      margin-bottom: 0.6em;
+      background: #ffffff;
+    }
+
+    .detail-section h2 {
+      padding: 0.4em 0.9em;
+      font-size: 1em;
+      font-weight: 400;
+    }
+
+    .detail-section dl,
+    .detail-promise {
+      background: #ffffff;
+      min-height: 3.55em;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 5em minmax(0, 1fr);
+      align-items: center;
+      gap: 0.8em;
+      padding: 1.05em 0.9em;
+    }
+
+    .detail-row + .detail-row {
+      border-top: 1px solid #eeeeee;
+    }
+
+    .detail-row dt {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-row dd {
+      color: #777777;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    .report-info .detail-row {
+      grid-template-columns: 6.5em minmax(0, 1fr);
+    }
+
+    .report-info dt {
+      white-space: nowrap;
+    }
+
+    .detail-required::before {
+      content: "*";
+      margin-right: 0.1em;
+      color: #ed767e;
+    }
+
+    .detail-choices {
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .detail-choices label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+    }
+
+    .detail-choices input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.25em;
+      height: 1.25em;
+      border: 0.36em solid #eeeeee;
+      border-radius: 50%;
+      font: inherit;
+      background: #eeeeee;
+      opacity: 1;
+    }
+
+    .detail-choices input:checked {
+      background: #ffffff;
+    }
+
+    /* 新增/编辑示例弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid #efefef;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.3;
+    }
+
+    .modal-subtitle {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #ad4e00;
+      line-height: 1.4;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #666666;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:active {
+      background-color: #f2f3f5;
+    }
+
+    .modal-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #recordForm {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333333;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #222222;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: #3ca7f7;
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background-color: #fff1f0;
+      border: 1px solid #ffa39e;
+      color: #cf1322;
+      font-size: 13px;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid #efefef;
+      background-color: #fafafa;
+    }
+
+    .modal-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .modal-btn-cancel {
+      border: 1px solid #d9d9d9;
+      background-color: #ffffff;
+      color: #555555;
+    }
+
+    .modal-btn-save {
+      border: none;
+      background: linear-gradient(90deg, #43d9bd 0%, #3ca7f7 100%);
+      color: #ffffff;
+    }
+
+    .popup {
+      width: min(calc(100% - 32px), 424px);
+      max-height: calc(100dvh - 32px);
+      margin: auto;
+      border: 0;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #222222;
+      box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
+    }
+
+    .popup::backdrop {
+      background: rgb(0 0 0 / 45%);
+    }
+
+    .operation-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .operation-btn {
+      min-height: 42px;
+      padding: 6px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #333333;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .operation-btn[data-operation="delete"] {
+      border-color: #f1c5c0;
+      color: #a6291e;
+    }
+
+    .approval-timeline {
+      --line-offset: 2.67em;
+      --step-gap: 0.67em;
+      --node-center: 1.85em;
+      padding: var(--step-gap) 1em var(--step-gap) calc(var(--line-offset) + 1em);
+      list-style: none;
+      scroll-margin-top: var(--navbar-height);
+      background-color: #f2f6f9;
+      font-size: clamp(15px, 4vw, 20.4px);
+      line-height: 1.4;
+      color: #333333;
+    }
+
+    .approval-step {
+      position: relative;
+    }
+
+    .approval-step + .approval-step {
+      margin-top: var(--step-gap);
+    }
+
+    .approval-step::before {
+      position: absolute;
+      top: calc(-1 * var(--step-gap));
+      bottom: 0;
+      left: -1em;
+      transform: translateX(-50%);
+      width: 1px;
+      background: #d1d5d8;
+      content: "";
+    }
+
+    .approval-step:last-child::before {
+      bottom: calc(100% - var(--node-center));
+    }
+
+    .approval-step::after {
+      position: absolute;
+      top: var(--node-center);
+      left: -1em;
+      transform: translate(-50%, -50%);
+      width: 0.6em;
+      height: 0.6em;
+      border-radius: 50%;
+      background: var(--node-color);
+      content: "";
+    }
+
+    .approval-step[aria-current="step"]::after {
+      background: #ffffff;
+      box-shadow: inset 0 0 0 0.08em var(--node-color), 0 0 0 0.15em #b8eff1;
+    }
+
+    .approval-step-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.1em 0.6em;
+      padding: 1.15em 1em 1.3em;
+      border-radius: 0.35em;
+      background: #ffffff;
+    }
+
+    .approval-step-name {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .approval-step-date,
+    .approval-step-description {
+      color: #777777;
+      font-size: max(13px, 0.8em);
+      overflow-wrap: anywhere;
+    }
+
+    .approval-step-date {
+      grid-area: 1 / 2;
+      justify-self: end;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Microsoft YaHei", sans-serif;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .approval-step-note {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6em;
+    }
+
+    .approval-step-status {
+      flex-shrink: 0;
+      color: var(--completed-color);
+      font-weight: 700;
+    }
+
+    .approval-step[aria-current="step"] .approval-step-status {
+      color: var(--approval-color);
+    }
+
     /* 轻量提示弹窗 */
     .toast {
       position: fixed;
       left: 50%;
       top: 50%;
-      z-index: 50;
-      max-width: 80vw;
+      z-index: 60;
+      max-width: 82vw;
       padding: 10px 18px;
       border-radius: 8px;
-      background-color: rgba(26, 26, 26, 0.86);
+      background-color: rgba(26, 26, 26, 0.88);
       color: #ffffff;
       font-size: 14px;
       line-height: 1.4;
@@ -245,6 +726,13 @@
       .bottom-bar {
         box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
       }
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-dialog {
+        border-radius: 12px;
+      }
     }
   </style>
 </head>
@@ -256,51 +744,147 @@
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <h1 class="navbar-title">日常请假列表</h1>
+      <h1 class="navbar-title" id="pageTitle">日常请假列表</h1>
     </header>
 
     <main class="card-list" id="cardList" aria-live="polite"></main>
+    <main class="leave-detail" id="leaveDetail" aria-labelledby="pageTitle" tabindex="-1" hidden></main>
 
-    <footer class="bottom-bar">
-      <button type="button" class="bottom-btn" id="extendBtn">提交续假</button>
+    <footer class="bottom-bar" id="listFooter">
+      <button type="button" class="bottom-btn" id="submitLeaveBtn">提交请假</button>
     </footer>
+  </div>
+
+  <dialog class="popup" id="operationsDialog" aria-labelledby="operationsTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="operationsTitle">示例记录管理</h2>
+      <form method="dialog">
+        <button type="submit" class="modal-close" aria-label="关闭" autofocus>&times;</button>
+      </form>
+    </div>
+    <div class="operation-list">
+      <button type="button" class="operation-btn" data-operation="edit">编辑本条</button>
+      <button type="button" class="operation-btn" data-operation="delete">删除本条</button>
+      <button type="button" class="operation-btn" data-operation="add">新增示例</button>
+      <button type="button" class="operation-btn" data-operation="reset">重置默认数据</button>
+    </div>
+  </dialog>
+
+  <!-- 新增/编辑示例数据弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">新增示例记录</h2>
+          <p class="modal-subtitle">数据仅保存在当前浏览器 localStorage，不联网</p>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="关闭">&times;</button>
+      </div>
+      <form id="recordForm" novalidate>
+        <div class="modal-body">
+          <div class="form-error" id="formError" role="alert"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldStudentId">学号</label>
+            <input class="form-input" id="fieldStudentId" type="text" maxlength="32" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldName">姓名</label>
+            <input class="form-input" id="fieldName" type="text" maxlength="32" required placeholder="例如：林知远" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldStartTime">开始时间</label>
+            <input class="form-input" id="fieldStartTime" type="datetime-local" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldEndTime">结束时间</label>
+            <input class="form-input" id="fieldEndTime" type="datetime-local" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldDuration">请假时长（随时间自动计算，可手动调整）</label>
+            <input class="form-input" id="fieldDuration" type="text" maxlength="32" required placeholder="例如：3天0小时" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldIsExtended">是否续假</label>
+            <select class="form-select" id="fieldIsExtended">
+              <option value="否">否</option>
+              <option value="是">是</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldReason">请假原因</label>
+            <input class="form-input" id="fieldReason" type="text" maxlength="80" required placeholder="例如：校外:实习实践" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldStatus">假条状态</label>
+            <select class="form-select" id="fieldStatus">
+              <option value="approval-pending">审批中</option>
+              <option value="pending">待休假</option>
+              <option value="to-report">待销假</option>
+              <option value="reported">已销假</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="modal-btn modal-btn-cancel" id="modalCancelBtn">取消</button>
+          <button type="submit" class="modal-btn modal-btn-save">保存示例</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="assertive"></div>
 
   <script>
+    const STORAGE_KEY = "leave_demo_records_v2";
+    const DEFAULT_STUDENT_ID = "2026902305";
+
     /**
-     * 静态示例数据（虚构占位数据，可在此直接增删改）
+     * 默认示例数据（虚构占位数据，仅用于前端原型演示）
      * status 可选值：
+     *   - "approval-pending" : 审批中（卡片下方显示审批流程）
      *   - "pending"   : 待休假（黄色角标，显示“请假条”按钮）
      *   - "to-report" : 待销假（橙色角标，显示“请假条”按钮）
      *   - "reported"  : 已销假（紫色角标，隐藏“请假条”按钮）
      */
-    const LEAVE_RECORDS = [
+    const DEFAULT_RECORDS = [
       {
-        studentId: "2025001001",
+        id: 1,
+        studentId: DEFAULT_STUDENT_ID,
         name: "林知远",
-        timeRange: "2026-12-25 08:00至2026-12-27 18:00",
+        startTime: "2026-12-25T08:00",
+        endTime: "2026-12-28T08:00",
         duration: "3天0小时",
         isExtended: "否",
         reason: "校外:实习实践",
         reportStatus: "",
-        status: "pending"
+        status: "approval-pending"
       },
       {
-        studentId: "2025001001",
+        id: 2,
+        studentId: DEFAULT_STUDENT_ID,
         name: "林知远",
-        timeRange: "2026-12-20 07:30至2026-12-21 17:30",
+        startTime: "2026-12-20T07:30",
+        endTime: "2026-12-22T07:30",
         duration: "2天0小时",
         isExtended: "否",
         reason: "校外:事假",
-        reportStatus: "",
-        status: "to-report"
+        reportStatus: "已销假",
+        status: "reported"
       },
       {
-        studentId: "2025001001",
+        id: 3,
+        studentId: DEFAULT_STUDENT_ID,
         name: "林知远",
-        timeRange: "2026-12-10 08:00至2026-12-12 12:00",
+        startTime: "2026-12-10T08:00",
+        endTime: "2026-12-13T08:00",
         duration: "3天0小时",
         isExtended: "否",
         reason: "校外:病假",
@@ -308,9 +892,11 @@
         status: "reported"
       },
       {
-        studentId: "2025001001",
+        id: 4,
+        studentId: DEFAULT_STUDENT_ID,
         name: "林知远",
-        timeRange: "2026-11-28 14:00至2026-11-28 17:00",
+        startTime: "2026-11-28T14:00",
+        endTime: "2026-11-28T17:00",
         duration: "0天3小时",
         isExtended: "是",
         reason: "校内:学术会议",
@@ -320,13 +906,129 @@
     ];
 
     const STATUS_META = {
+      "approval-pending": { label: "审批中", className: "status-approval-pending" },
       pending: { label: "待休假", className: "status-pending" },
       "to-report": { label: "待销假", className: "status-to-report" },
       reported: { label: "已销假", className: "status-reported" }
     };
 
-    const STATIC_TIP = "仅前端静态页面展示，未连接后端";
+    // 从申请开始按日推进，页面展示时把最新环节排在最上方。
+    const APPROVAL_STEPS = [
+      { label: "学生申请", status: "已提交", showApplicant: true },
+      { label: "学管干部", status: "已通过", opinion: "同意" },
+      { label: "大队长", status: "已通过", opinion: "同意" },
+      { label: "学院", status: "已通过", opinion: "同意" },
+      { label: "分管校领导", opinion: "待审批", current: true }
+    ];
+
+    const DEMO_TIP = "前端原型演示，未连接后端";
     let toastTimer = null;
+    let editingIndex = -1;
+    let records = loadRecords();
+
+    function cloneDefaults() {
+      return DEFAULT_RECORDS.map((item) => ({ ...item }));
+    }
+
+    function normalizeRecord(item = {}, index = 0) {
+      const status = Object.prototype.hasOwnProperty.call(STATUS_META, item.status) ? item.status : "pending";
+      const startTime = typeof item.startTime === "string" ? item.startTime : "2026-12-25T08:00";
+      const endTime = typeof item.endTime === "string" ? item.endTime : "2026-12-26T08:00";
+      return {
+        id: Number.isSafeInteger(item.id) && item.id > 0 ? item.id : index + 1,
+        studentId: String(item.studentId ?? "").trim() || DEFAULT_STUDENT_ID,
+        name: String(item.name ?? ""),
+        startTime,
+        endTime,
+        duration: String(item.duration ?? calcDurationText(startTime, endTime)),
+        isExtended: item.isExtended === "是" ? "是" : "否",
+        reason: String(item.reason ?? ""),
+        reportStatus: status === "reported" ? "已销假" : "",
+        status
+      };
+    }
+
+    // 旧版示例允许单独编辑时间、原因和状态，按学号逐条迁移。
+    function migrateLegacyRecords(savedRecords) {
+      const previousId = "2025001001";
+      const originalStatuses = ["pending", "to-report", "reported", "reported"];
+      const originalDefaults = savedRecords.length === DEFAULT_RECORDS.length &&
+        savedRecords.every((record, index) => {
+          const original = normalizeRecord({
+            ...DEFAULT_RECORDS[index],
+            studentId: previousId,
+            status: originalStatuses[index]
+          });
+          return Object.keys(original).every((key) => record[key] === original[key]);
+        });
+      if (originalDefaults) return cloneDefaults();
+
+      for (const record of savedRecords) {
+        if (record.studentId === previousId) record.studentId = DEFAULT_STUDENT_ID;
+      }
+      return savedRecords;
+    }
+
+    function loadRecords() {
+      try {
+        const current = window.localStorage.getItem(STORAGE_KEY);
+        const raw = current ?? window.localStorage.getItem("leave_demo_records_v1");
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const savedRecords = parsed.filter((item) => item && typeof item === "object").map(normalizeRecord);
+          if (current !== null) return savedRecords;
+          const migrated = migrateLegacyRecords(savedRecords);
+          saveRecords(migrated);
+          return migrated;
+        }
+      } catch (err) {
+        // 浏览器禁用或不支持 localStorage 时回退到内存默认数据
+      }
+      return cloneDefaults();
+    }
+
+    function saveRecords(items = records) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (err) {
+        // 忽略存储配额或隐私模式异常，仍保留当前内存状态
+      }
+    }
+
+    function parseLocalDateTime(value) {
+      if (typeof value !== "string") return null;
+      const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+      if (!match) return null;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const hour = Number(match[4]);
+      const minute = Number(match[5]);
+      return new Date(year, month - 1, day, hour, minute, 0, 0);
+    }
+
+    function calcDurationText(startTime, endTime) {
+      const start = parseLocalDateTime(startTime);
+      const end = parseLocalDateTime(endTime);
+      if (!start || !end || end.getTime() < start.getTime()) {
+        return "";
+      }
+      const totalMinutes = Math.round((end.getTime() - start.getTime()) / 60000);
+      let days = Math.floor(totalMinutes / 1440);
+      let hours = Math.round((totalMinutes % 1440) / 60);
+      if (hours === 24) {
+        days += 1;
+        hours = 0;
+      }
+      return `${days}天${hours}小时`;
+    }
+
+    function formatTimeRange(startTime, endTime, separator = "至") {
+      const startText = String(startTime || "").replace("T", " ");
+      const endText = String(endTime || "").replace("T", " ");
+      return `${startText}${separator}${endText}`;
+    }
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -349,50 +1051,103 @@
       }, 1800);
     }
 
+    function formatApprovalDate(startTime, daysAfterApplication) {
+      const date = parseLocalDateTime(startTime);
+      if (!date) return "";
+      date.setDate(date.getDate() - 5 + daysAfterApplication);
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function renderApprovalTimeline(record, index) {
+      const steps = APPROVAL_STEPS.map((step, stepIndex) => {
+        const date = step.current ? "" : formatApprovalDate(record.startTime, stepIndex);
+        const opinion = step.current ? "" : step.opinion;
+        const note = step.showApplicant ? `申请人：${escapeHtml(record.name)}` : `意见：${opinion}`;
+        const status = step.status ?? step.opinion;
+        return `
+          <li class="approval-step"${step.current ? ' aria-current="step"' : ""}>
+            <div class="approval-step-card">
+              <span class="approval-step-name">${step.label}</span>
+              ${date ? `<time class="approval-step-date" datetime="${date}">${date}</time>` : ""}
+              <div class="approval-step-note">
+                <span class="approval-step-description">${note}</span><span class="approval-step-status">${status}</span>
+              </div>
+            </div>
+          </li>
+        `;
+      }).reverse().join("");
+
+      return `<ol class="approval-timeline" id="approval-timeline-${index}" aria-label="审批流程">${steps}</ol>`;
+    }
+
+    function scrollToApprovalTimeline(index) {
+      document.getElementById(`approval-timeline-${index}`)?.scrollIntoView({ block: "start" });
+    }
+
     function renderCards() {
       const container = document.getElementById("cardList");
-      const html = LEAVE_RECORDS.map((record, index) => {
+      if (records.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">暂无示例请假记录</div>
+            <div class="empty-state-desc">长按“学号”添加记录或恢复默认数据。</div>
+            <button type="button" class="student-id-label" aria-haspopup="dialog" aria-controls="operationsDialog">学号</button>
+          </div>
+        `;
+        return;
+      }
+
+      const html = records.map((record, index) => {
         const meta = STATUS_META[record.status] || STATUS_META.pending;
-        const showSlipBtn = record.status !== "reported";
+        const awaitingApproval = record.status === "approval-pending";
+        const showSlip = !awaitingApproval && record.status !== "reported";
+        const timeRange = formatTimeRange(record.startTime, record.endTime);
 
         return `
           <article class="leave-card" data-index="${index}">
-            <div class="info-row">
-              <span class="info-label">学号</span>
-              <span class="info-value">${escapeHtml(record.studentId)}</span>
-              <button type="button" class="detail-btn" data-action="detail">
-                <span>查看详情</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
+            <div class="leave-card-summary${showSlip ? " has-slip" : ""}">
+              <div class="info-row">
+                <span class="info-label">
+                  <button type="button" class="student-id-label" aria-haspopup="dialog" aria-controls="operationsDialog">学号</button>
+                </span>
+                <span class="info-value">${escapeHtml(record.studentId)}</span>
+                <button type="button" class="detail-btn" data-action="detail">
+                  <span>查看详情</span>
+                  <svg width="0.62em" height="1em" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1.5 1.5 8 8 1.5 14.5"></polyline>
+                  </svg>
+                </button>
+              </div>
+              <div class="info-row">
+                <span class="info-label">姓名</span>
+                <span class="info-value">${escapeHtml(record.name)}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">请假时间</span>
+                <span class="info-value time-range">${escapeHtml(timeRange)}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">请假时长</span>
+                <span class="info-value">${escapeHtml(record.duration)}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">是否续假</span>
+                <span class="info-value">${escapeHtml(record.isExtended)}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">请假原因</span>
+                <span class="info-value">${escapeHtml(record.reason)}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">销假状态</span>
+                <span class="info-value">${escapeHtml(record.reportStatus)}</span>
+              </div>
+              ${showSlip ? '<button type="button" class="slip-btn" data-action="slip">请假条</button>' : ""}
+              <span class="corner-ribbon ${meta.className}"><span class="corner-ribbon-label">${meta.label}</span></span>
             </div>
-            <div class="info-row">
-              <span class="info-label">姓名</span>
-              <span class="info-value">${escapeHtml(record.name)}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">请假时间</span>
-              <span class="info-value">${escapeHtml(record.timeRange)}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">请假时长</span>
-              <span class="info-value">${escapeHtml(record.duration)}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">是否续假</span>
-              <span class="info-value">${escapeHtml(record.isExtended)}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">请假原因</span>
-              <span class="info-value">${escapeHtml(record.reason)}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">销假状态</span>
-              <span class="info-value">${escapeHtml(record.reportStatus)}</span>
-            </div>
-            ${showSlipBtn ? '<button type="button" class="slip-btn" data-action="slip">请假条</button>' : ""}
-            <span class="corner-ribbon ${meta.className}">${meta.label}</span>
+            ${awaitingApproval ? renderApprovalTimeline(record, index) : ""}
           </article>
         `;
       }).join("");
@@ -400,21 +1155,412 @@
       container.innerHTML = html;
     }
 
-    document.getElementById("cardList").addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-action]");
-      if (!btn) return;
-      showToast(STATIC_TIP);
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const recordForm = document.getElementById("recordForm");
+    const formError = document.getElementById("formError");
+    const fieldStudentId = document.getElementById("fieldStudentId");
+    const fieldName = document.getElementById("fieldName");
+    const fieldStartTime = document.getElementById("fieldStartTime");
+    const fieldEndTime = document.getElementById("fieldEndTime");
+    const fieldDuration = document.getElementById("fieldDuration");
+    const fieldIsExtended = document.getElementById("fieldIsExtended");
+    const fieldReason = document.getElementById("fieldReason");
+    const fieldStatus = document.getElementById("fieldStatus");
+    const cardList = document.getElementById("cardList");
+    const leaveDetail = document.getElementById("leaveDetail");
+    const listFooter = document.getElementById("listFooter");
+    const pageTitle = document.getElementById("pageTitle");
+    const backBtn = document.getElementById("backBtn");
+    const operationsDialog = document.getElementById("operationsDialog");
+    let operationIndex = -1;
+    let operationPress = null;
+
+    fieldStudentId.placeholder = `例如：${DEFAULT_STUDENT_ID}`;
+
+    function semesterFor(startTime) {
+      const start = parseLocalDateTime(startTime);
+      if (!start) return "";
+      const month = start.getMonth() + 1;
+      const year = month >= 9 ? start.getFullYear() : start.getFullYear() - 1;
+      const semester = month >= 9 || month === 1 ? "第一学期" : "第二学期";
+      return `${year}-${year + 1}学年${semester}`;
+    }
+
+    function detailRow(label, value = "", required = false) {
+      const content = typeof value === "boolean"
+        ? `<span class="detail-choices">
+             <label><input type="radio" disabled ${value ? "checked" : ""}>是</label>
+             <label><input type="radio" disabled ${value ? "" : "checked"}>否</label>
+           </span>`
+        : escapeHtml(value);
+      return `
+        <div class="detail-row">
+          <dt${required ? ' class="detail-required"' : ""}>${label}</dt>
+          <dd>${content}</dd>
+        </div>
+      `;
+    }
+
+    function renderDetail(record) {
+      const parts = record.reason.match(/^(校内|校外)\s*[:：]\s*(.+)$/);
+      const type = parts?.[1] ?? "校外";
+      const reason = parts?.[2] ?? record.reason;
+      const offCampus = type === "校外";
+      const station = "石家庄市公安局新华分局石岗大街派出所";
+      const fieldwork = offCampus && /实习|实践|调研/.test(reason);
+      const personalVisit = offCampus && reason === "事假";
+      let description = "";
+      if (fieldwork) {
+        description = `为开展毕业论文调研，前往河北省${station}进行实地走访。`;
+      } else if (personalVisit) {
+        description = `前往${station}办理个人事务。`;
+      }
+      const timeRange = formatTimeRange(record.startTime, record.endTime, " 至 ");
+      const reported = record.status === "reported";
+      const status = STATUS_META[record.status].label;
+
+      leaveDetail.innerHTML = `
+        <section class="detail-section">
+          <h2>请假信息</h2>
+          <dl>
+            ${detailRow("学期", semesterFor(record.startTime), true)}
+            ${detailRow("请假时间", timeRange, true)}
+            ${detailRow("共计", record.duration)}
+            ${detailRow("请假类型", type, true)}
+            ${detailRow("请假原因", reason, true)}
+            ${detailRow("详细说明", description)}
+            ${detailRow("本人移动<wbr>电话", "13900002605")}
+            ${detailRow("是否已<wbr>告知监护人", true, true)}
+            ${detailRow("监护人姓名", "林晓")}
+            ${detailRow("监护人电话", "13800007621")}
+          </dl>
+        </section>
+        <section class="detail-section">
+          <h2>外出信息</h2>
+          <dl>
+            ${detailRow("是否离校", offCampus, true)}
+            ${detailRow("是否离开<wbr>廊坊", offCampus, true)}
+            ${detailRow("外出地点", offCampus ? "河北省石家庄市新华区" : "", true)}
+            ${detailRow("外出详细<wbr>地点", fieldwork || personalVisit ? station : "")}
+            ${detailRow("外出时间", offCampus ? timeRange : "", true)}
+            ${detailRow("外出方式<wbr>（去）", offCampus ? "火车" : "", true)}
+            ${detailRow("外出方式<wbr>（返）", offCampus ? "火车" : "", true)}
+            ${detailRow("上传材料")}
+          </dl>
+        </section>
+        <section class="detail-section">
+          <h2>请假承诺</h2>
+          <div class="detail-promise"></div>
+        </section>
+        <section class="detail-section">
+          <h2>销假</h2>
+          <dl class="report-info">
+            ${detailRow("备注")}
+            ${detailRow("上传图片")}
+            ${detailRow("状态", status)}
+            ${detailRow("撤销\\销假人", reported ? "刘冰" : "")}
+            ${detailRow("撤销\\销假时间", reported ? record.endTime.replace("T", " ") : "")}
+          </dl>
+        </section>
+      `;
+    }
+
+    // 使用片段地址，直接打开本地文件或部署到静态站点时都能刷新详情。
+    function renderPage() {
+      const match = location.hash.match(/^#detail\/(\d+)$/);
+      const record = match && records.find((item) => item.id === Number(match[1]));
+      const showingDetail = Boolean(record);
+      const title = showingDetail ? "日常请假详情" : "日常请假列表";
+      document.title = title;
+      pageTitle.textContent = title;
+      backBtn.setAttribute("aria-label", showingDetail ? "返回请假列表" : "返回");
+      document.querySelector(".app").classList.toggle("showing-detail", showingDetail);
+      cardList.hidden = showingDetail;
+      listFooter.hidden = showingDetail;
+      leaveDetail.hidden = !showingDetail;
+
+      if (record) {
+        cancelOperationPress();
+        if (operationsDialog.open) operationsDialog.close();
+        if (modalBackdrop.classList.contains("open")) closeModal();
+        renderDetail(record);
+        window.scrollTo(0, 0);
+        leaveDetail.focus({ preventScroll: true });
+        return;
+      }
+
+      if (match) {
+        history.replaceState(null, "", location.href.split("#")[0]);
+        showToast("该记录已不存在");
+      }
+      leaveDetail.replaceChildren();
+      const origin = history.state;
+      if (origin?.returnToId) {
+        const index = records.findIndex((item) => item.id === origin.returnToId);
+        cardList.querySelector(`[data-index="${index}"] .detail-btn`)?.focus({ preventScroll: true });
+      }
+      window.scrollTo(0, origin?.listScroll ?? 0);
+    }
+
+    function openDetail(record) {
+      history.replaceState({ listScroll: window.scrollY, returnToId: record.id }, "");
+      history.pushState({ fromList: true }, "", `#detail/${record.id}`);
+      renderPage();
+    }
+
+    function clearFormError() {
+      formError.textContent = "";
+      formError.classList.remove("show");
+    }
+
+    function showFormError(message) {
+      formError.textContent = message;
+      formError.classList.add("show");
+    }
+
+    function openModal(index) {
+      editingIndex = index;
+      clearFormError();
+
+      if (index >= 0 && records[index]) {
+        const rec = records[index];
+        modalTitle.textContent = "编辑示例记录";
+        fieldStudentId.value = rec.studentId;
+        fieldName.value = rec.name;
+        fieldStartTime.value = rec.startTime;
+        fieldEndTime.value = rec.endTime;
+        fieldDuration.value = rec.duration;
+        fieldIsExtended.value = rec.isExtended;
+        fieldReason.value = rec.reason;
+        fieldStatus.value = rec.status;
+      } else {
+        modalTitle.textContent = "新增示例记录";
+        fieldStudentId.value = DEFAULT_STUDENT_ID;
+        fieldName.value = "林知远";
+        fieldStartTime.value = "2026-12-26T08:00";
+        fieldEndTime.value = "2026-12-27T08:00";
+        fieldDuration.value = calcDurationText(fieldStartTime.value, fieldEndTime.value);
+        fieldIsExtended.value = "否";
+        fieldReason.value = "校外:事假";
+        fieldStatus.value = "pending";
+      }
+
+      modalBackdrop.classList.add("open");
+      document.getElementById("modalCloseBtn").focus({ preventScroll: true });
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      editingIndex = -1;
+      clearFormError();
+    }
+
+    function syncDurationFromTimes() {
+      const calculated = calcDurationText(fieldStartTime.value, fieldEndTime.value);
+      if (calculated) {
+        fieldDuration.value = calculated;
+        clearFormError();
+      }
+    }
+
+    fieldStartTime.addEventListener("change", syncDurationFromTimes);
+    fieldEndTime.addEventListener("change", syncDurationFromTimes);
+
+    recordForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearFormError();
+
+      const studentId = fieldStudentId.value.trim();
+      const name = fieldName.value.trim();
+      const startTime = fieldStartTime.value;
+      const endTime = fieldEndTime.value;
+      const reason = fieldReason.value.trim();
+      const isExtended = fieldIsExtended.value === "是" ? "是" : "否";
+      const status = STATUS_META[fieldStatus.value] ? fieldStatus.value : "pending";
+
+      if (!studentId || !name || !startTime || !endTime || !reason) {
+        showFormError("请完整填写学号、姓名、起止时间和请假原因。");
+        return;
+      }
+
+      const startDate = parseLocalDateTime(startTime);
+      const endDate = parseLocalDateTime(endTime);
+      if (!startDate || !endDate) {
+        showFormError("起止时间格式无效，请重新选择。");
+        return;
+      }
+
+      if (endDate.getTime() < startDate.getTime()) {
+        showFormError("结束时间不能早于开始时间。");
+        return;
+      }
+
+      const duration = fieldDuration.value.trim() || calcDurationText(startTime, endTime);
+      const updated = {
+        id: records[editingIndex]?.id ?? Date.now(),
+        studentId,
+        name,
+        startTime,
+        endTime,
+        duration,
+        isExtended,
+        reason,
+        reportStatus: status === "reported" ? "已销假" : "",
+        status
+      };
+
+      const isEditing = editingIndex >= 0 && editingIndex < records.length;
+      const savedIndex = isEditing ? editingIndex : 0;
+      const becameAwaitingApproval = status === "approval-pending" && records[editingIndex]?.status !== status;
+      if (isEditing) {
+        records[editingIndex] = updated;
+        showToast("已更新本地示例记录");
+      } else {
+        records.unshift(updated);
+        showToast("已新增本地示例记录");
+      }
+
+      saveRecords();
+      renderCards();
+      closeModal();
+      if (becameAwaitingApproval) scrollToApprovalTimeline(savedIndex);
     });
 
-    document.getElementById("extendBtn").addEventListener("click", () => {
-      showToast(STATIC_TIP);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("modalCancelBtn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) {
+        closeModal();
+      }
     });
 
-    document.getElementById("backBtn").addEventListener("click", () => {
-      showToast(STATIC_TIP);
+    function getCardIndex(element) {
+      return Number(element.closest(".leave-card")?.dataset.index ?? -1);
+    }
+
+    function openOperations(label) {
+      if (!label.isConnected || operationsDialog.open || modalBackdrop.classList.contains("open")) return;
+      operationIndex = getCardIndex(label);
+      operationsDialog.querySelector('[data-operation="edit"]').hidden = operationIndex < 0;
+      operationsDialog.querySelector('[data-operation="delete"]').hidden = operationIndex < 0;
+      operationsDialog.showModal();
+    }
+
+    function cancelOperationPress() {
+      if (!operationPress) return;
+      clearTimeout(operationPress.timer);
+      operationPress = null;
+    }
+
+    cardList.addEventListener("pointerdown", (event) => {
+      const label = event.target.closest(".student-id-label");
+      if (!label || !event.isPrimary || event.button !== 0) return;
+
+      cancelOperationPress();
+      operationPress = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        timer: setTimeout(() => {
+          operationPress = null;
+          openOperations(label);
+        }, 550)
+      };
     });
+
+    window.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== operationPress?.pointerId) return;
+      if (Math.hypot(event.clientX - operationPress.x, event.clientY - operationPress.y) > 10) {
+        cancelOperationPress();
+      }
+    }, { passive: true });
+
+    for (const type of ["pointerup", "pointercancel"]) {
+      window.addEventListener(type, (event) => {
+        if (event.pointerId === operationPress?.pointerId) cancelOperationPress();
+      });
+    }
+
+    window.addEventListener("blur", cancelOperationPress);
+    window.addEventListener("scroll", cancelOperationPress, { passive: true });
+
+    cardList.addEventListener("contextmenu", (event) => {
+      if (event.target.closest(".student-id-label")) event.preventDefault();
+    });
+
+    operationsDialog.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-operation]");
+      if (!button) return;
+      const index = operationIndex;
+      operationsDialog.close();
+
+      if (button.dataset.operation === "add") {
+        openModal(-1);
+      } else if (button.dataset.operation === "reset") {
+        if (!window.confirm("确定重置为默认的 4 条示例数据吗？")) return;
+        records = cloneDefaults();
+        saveRecords();
+        renderCards();
+        showToast("已重置默认示例数据");
+      } else if (records[index]) {
+        if (button.dataset.operation === "edit") {
+          openModal(index);
+        } else if (window.confirm("确定删除这条示例记录吗？")) {
+          records.splice(index, 1);
+          saveRecords();
+          renderCards();
+          showToast("已删除示例记录");
+        }
+      }
+    });
+
+    cardList.addEventListener("click", (event) => {
+      const label = event.target.closest(".student-id-label");
+      if (label) {
+        if (event.detail === 0) openOperations(label);
+        return;
+      }
+
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const record = records[getCardIndex(button)];
+      if (button.dataset.action === "detail" && record) {
+        openDetail(record);
+      } else {
+        showToast(DEMO_TIP);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+    });
+
+    document.getElementById("submitLeaveBtn").addEventListener("click", () => {
+      showToast(DEMO_TIP);
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (leaveDetail.hidden) {
+        showToast(DEMO_TIP);
+      } else if (history.state?.fromList) {
+        history.back();
+      } else {
+        history.replaceState(null, "", location.href.split("#")[0]);
+        renderPage();
+      }
+    });
+
+    history.scrollRestoration = "manual";
+    window.addEventListener("popstate", renderPage);
+
+    if (/wxwork|MicroMessenger|DingTalk/i.test(navigator.userAgent || "")) {
+      document.body.classList.add("in-webview");
+    }
 
     renderCards();
+    renderPage();
   </script>
 </body>
 </html>

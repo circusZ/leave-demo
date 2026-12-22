@@ -83,7 +83,7 @@
     }
 
     /* 企业微信/微信/钉钉内置浏览器自带原生顶栏，自动隐藏页面重复导航栏 */
-    body.in-webview .app:not(.showing-detail) .navbar {
+    body.in-webview .navbar {
       display: none;
     }
 
@@ -1279,7 +1279,6 @@
       document.title = title;
       pageTitle.textContent = title;
       backBtn.setAttribute("aria-label", showingDetail ? "返回请假列表" : "返回");
-      document.querySelector(".app").classList.toggle("showing-detail", showingDetail);
       cardList.hidden = showingDetail;
       listFooter.hidden = showingDetail;
       leaveDetail.hidden = !showingDetail;
